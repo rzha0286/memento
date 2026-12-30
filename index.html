@@ -158,12 +158,60 @@ body{padding:10px 14px 18px}header{padding:0 0 8px}header strong{font-size:31px;
 @media(min-width:791px) and (max-height:820px){#board{width:min(100%,49vh)}}
 @media(max-height:590px){#stage{position:relative;top:0}#board{width:min(75vw,66vh)}}
 
+
+#stackTools{margin-top:8px;padding-top:8px;border-top:1px solid #e5e7df}
+.stackRow{display:grid;grid-template-columns:1.04fr .83fr 1.29fr 1.29fr .83fr;gap:5px}
+#directEdit .stackRow button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:4px 1px;min-height:34px;border-color:#dce1d9;background:#f4f5f0;color:#29483f;border-radius:7px;font-size:14px}
+#directEdit .stackRow button:disabled{opacity:.39;cursor:default}
+#directEdit .stackRow #stackToggle{background:#e6ede6;border-color:#d6dfd5}
+#directEdit .stackRow #stackToggle[aria-expanded=true]{color:#fff;background:#26473f;border-color:#26473f}
+#stackCaption,.stackFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#5c6a62}
+#stackCaption{margin:7px 1px 4px}
+#layerLine{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;color:#90452f}
+#layerLine:before,#layerLine:after{content:"";height:1px;background:#d9ded4;flex:1}
+#stackList{display:grid;gap:5px;grid-template-columns:repeat(6,minmax(0,1fr));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;max-width:100%}
+#directEdit #stackList button{padding:2px 2px 4px;line-height:1.15;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px;position:relative;min-width:0;border:1px solid #e3e3d9;border-radius:7px;cursor:grab;touch-action:none}
+#stackList button>*{pointer-events:none}
+#directEdit #stackList button[aria-pressed=true]{background:#e4ede5;color:#23483d;border-color:#254b40;font-weight:600}
+#stackList canvas{display:block;width:100%;height:auto;aspect-ratio:1.32;box-shadow:none;border-radius:4px;max-width:none;position:static}
+#directEdit #stackList .stackDrag{box-shadow:0 5px 15px #21363255;z-index:5;opacity:.94;cursor:grabbing}
+#directEdit #stackList .stackDrop{background:#f5e4d9;outline:2px solid #a24f35;outline-offset:-1px}
+#directEdit #resetStack{border:0;padding:3px 0;min-height:28px;color:#8f4c36;font-size:12px;background:transparent}
+#stackMsg{font-size:12px;text-align:center;color:#88432b}
+#stackMsg:empty,#directEdit.layerOpen #editTip{display:none}
+#stackMsg:not(:empty){margin-top:4px}
+#openLayers{color:#25463e;background:#edf2ea}
+@media(max-width:500px){
+ .stackRow{gap:4px}
+ #directEdit .stackRow button{font-size:13px;gap:3px;min-height:36px}
+ #stackList{gap:4px}
+}
+@media(max-width:360px){
+ #directEdit .stackRow button{font-size:12px;gap:1px}
+ #stackToggle svg{width:13px}
+ #stackList{gap:3px}
+ .stackFoot{font-size:11px}
+ #directEdit #resetStack{font-size:11px}
+}
+
 </style>
 <header><strong>memento <em>2026</em></strong><span id="count"></span><section id="share"><button id="guide">使用说明</button><button id="offline">离线版</button><button id="copy">复制链接</button></section></header><div id="shareinfo" role="status"></div>
 <nav></nav><main><div id="stage"><div id="board"><canvas width="1440" height="1920" aria-label="拼图画布，点图选中，拖动边框改变宽高"></canvas><div id="outline" hidden aria-hidden="true"></div></div>
 <div id="directEdit" hidden>
  <div class="directRow"><b id="target"></b><div class="switcher"><button id="frameMode">图框</button><button id="photoMode">框内</button></div>
  <button id="quickAdd">换图</button><button id="stepBack">撤销</button><button id="doneEdit" class="on">完成</button></div>
+<div id="stackTools" hidden>
+ <div class="stackRow" role="group" aria-label="照片图层顺序">
+  <button id="stackToggle" aria-expanded="false" aria-controls="stackTray"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 6 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M2 14l8 4 8-4"/></svg>图层</button>
+  <button id="topPic" data-stack="top">置顶</button><button id="raisePic" data-stack="up">上移一层</button><button id="lowerPic" data-stack="down">下移一层</button><button id="bottomPic" data-stack="bottom">置底</button>
+ </div>
+ <div id="stackTray" hidden>
+  <div id="stackCaption"><span>最前</span><span id="layerLine"></span><span>最后</span></div>
+  <div id="stackList" role="group" aria-label="照片从前到后排列，点击选中或拖动排序"></div>
+  <div class="stackFoot"><span>点缩略图选中，拖动调整顺序</span><button id="resetStack">恢复默认顺序</button></div>
+ </div>
+ <div id="stackMsg" role="status" aria-live="polite"></div>
+</div>
  <div id="shapeTools">
  <div class="pairedSliders"><label>宽<input id="fw" type="range" min="25" max="444" aria-label="图框宽度"><output id="fwOut"></output></label><label>高<input id="fh" type="range" min="25" max="592" aria-label="图框高度"><output id="fhOut"></output></label></div>
  <div class="shapeRow" id="ratios"><button data-r="0">原片</button><button data-r="1">1:1</button><button data-r="0.75">3:4</button><button data-r="1.3333333333">4:3</button><button data-r="0.5625">9:16</button><button data-r="1.777777778">16:9</button></div>
@@ -174,7 +222,7 @@ body{padding:10px 14px 18px}header{padding:0 0 8px}header strong{font-size:31px;
  </div>
  <div id="editTip"></div>
 </div>
-<div id="tapTip">点图拖动，拖白点改宽高 · 点背景结束</div>
+<div id="tapTip">点图移动或调图层 · 拖白点改宽高 · 点背景结束</div>
 <p id="status"></p>
 <section id="album"><button id="prev">上一页</button><button id="cover">查看封面</button><button id="next">下一页</button><button id="read">载入副本</button></section>
 <input type="file" id="source" accept=".html" hidden>
@@ -193,10 +241,10 @@ body{padding:10px 14px 18px}header{padding:0 0 8px}header strong{font-size:31px;
 <div class="pair"><label>主月份<select id="m1"></select></label><button id="reverse" title="对调两个标签的位置" aria-label="对调月份">换位</button><label>同页月份<select id="m2"></select></label></div>
 <p>选「单独一页」即可拆开。更换主月份只互换标签，照片留在原页。</p>
 <details><summary>合并时，照片会去哪里？</summary><p>每个月只出现一次，可跨月配对。原搭档会先拆为单页。合并时，第二页已有的照片作为小图加入，拆开后会带回。双月页直接添加的照片留在主页面。页面按所含最早月份排序。</p></details>
-</div><div id="photos"><section><b id="amount"></b><button id="plus">＋ 加一张</button><button id="minus">删除图位</button></section><section id="slots"></section><p>点图直接移动，拖边框白点改宽高。点「框内」调整取景。批量添加从空背景开始。</p>
+</div><div id="photos"><section><b id="amount"></b><button id="plus">＋ 加一张</button><button id="minus">删除图位</button></section><section id="slots"></section><button id="openLayers">图层排序</button><p>点图直接拖动，拖白点改宽高。照片被遮住时，点「图层排序」选中。</p>
 <section><button class="main" id="add">添加 / 替换</button><button id="multi">批量添加</button><button id="reset">重置取景</button><button id="removePic">清空选中</button></section>
 <label>缩放<input id="zoom" type="range" min="100" max="350"></label><label>亮度<input id="light" type="range" min="35" max="130"></label>
-<section id="tools"><button id="move">调整图框</button><button id="adjust">框内取景</button><button id="topPic">置顶</button></section>
+<section id="tools"><button id="move">调整图框</button><button id="adjust">框内取景</button></section>
 <label id="rotation">旋转<input type="range" min="-15" max="15" step="1" id="tilt"><output id="angle">0°</output></label><label id="sizeRow">图框<input type="range" min="25" max="444" id="size"></label>
 </div><div id="type"><section id="which"></section><label class="joinedLine" id="joinRow"><input type="checkbox" id="join">双月英文合成一行</label>
 <section id="position" role="group" aria-label="选择移动对象"><button id="smallmove">移动小字</button><button id="bigmove">移动大数字</button><button id="labelmove">一起移动</button></section>
@@ -217,7 +265,7 @@ body{padding:10px 14px 18px}header{padding:0 0 8px}header strong{font-size:31px;
 <dialog id="guidance"><section class="pophead"><strong>memento</strong><button id="gotit">关闭</button></section>
 <p><b>选月份和版式。</b>「参考图」五款按来图顺序排列，每款用 5 张前景图。其他新系列可选 2 至 6 张，经典系列可选 3 至 5 张，背景另算。选「同步月份排版」会一起套用数字、年月位置与字色。手动调整文字后自动保留你的设置。双月可在字体栏把两段英文合成一行。</p>
 <p><b>点图直接编辑。</b>点空位后点「加图」，也能点空位左上角的加号直接填图。选中后拖图移动，拖边上的白点改变宽或高，拖角点自由改变两边，双指捏合等比缩放。可以在图框下方选比例。图位重叠时，点对应的「图 1」「图 2」即可选中下层照片。点背景或「完成」收起。</p>
-<p><b>框内单独取景。</b>双击已添加的照片或点「框内」，拖移或双指缩放照片，外框不动。需要改变照片本身的比例时，展开「单独拉伸照片」。选图框时只裁切，不会改变人物比例。点空白背景可以添加背景图，已有背景时可调整取景。</p>
+<p><b>调整前后顺序。</b>点照片后可上移、下移一层，或直接置顶、置底。点「图层」查看从前到后的缩略图，拖动缩略图排序。被遮住的照片也能从「照片」里的「图层排序」选中。手动排序保留图号与取景，点「撤销」可回退，套用模板时使用该模板的默认顺序。文字始终在最上方，背景始终在底部。</p><p><b>框内单独取景。</b>双击已添加的照片或点「框内」，拖移或双指缩放照片，外框不动。需要改变照片本身的比例时，展开「单独拉伸照片」。选图框时只裁切，不会改变人物比例。点空白背景可以添加背景图，已有背景时可调整取景。</p>
 <p><b>最后调字和导出。</b>在「字体」中选月份，点「移动小字」后拖动画布，可单独移动 2026 Jan. 等年月标签。选「移动大数字」只移动数字，选「一起移动」则保留二者间距。再点一次当前按钮即可结束移动。完成后逐页导出，或进入封面查看全年拼图。手机建议先用 1440 × 1920。</p>
 <p><b>离线使用。</b>把空白 memento.html 存到设备，用浏览器打开。照片仅在本机处理，关闭前请保存可编辑副本。载入副本可接着编辑。</p></dialog>
 <dialog id="picker"><section class="pophead"><b id="picktitle">挑选字体</b><button id="closepicker">关闭</button></section><section id="categories"></section><div id="fontgrid"></div></dialog>
@@ -5225,9 +5273,9 @@ if(own.length===1&&!own[0].img){let tmpl=structuredClone(base[(dates[j][0][0]-1)
 let frame=structuredClone(base[(n-1)%base.length]),pics=frame.map((_,i)=>fresh(i));
 if(collected.length){
 collected.sort((a,b)=>a.back.i-b.back.i);frame=[[0,0,444,592]];pics=[fresh(0)];
-for(let a of collected){let {i,r}=a.back;delete a.back;if(!i)pics[0]=a;else{pics.push(a);frame.push(r)}}
+for(let a of collected){let {i,r,layer}=a.back;delete a.back;if(layer)a.layer=layer;else delete a.layer;if(!i)pics[0]=a;else{pics.push(a);frame.push(r)}}
 }
-layout.push(frame);pages.push(pics);dates.push([labelFor(n,n%2)]);dates[j][0]=resetPos(j,0)
+compactLayers(own);compactLayers(pics);layout.push(frame);pages.push(pics);dates.push([labelFor(n,n%2)]);dates[j][0]=resetPos(j,0)
 }
 function pair(n){
 for(let ar of pages)memories.delete(ar);
@@ -5237,11 +5285,11 @@ if(n){
 let at=locate(n);separate(at);at=locate(n);
 let photos=pages[at],boxes=layout[at];
 if(!a.some(x=>x.img)&&photos.some(x=>x.img)){
-a.splice(0,a.length,...photos.map((pic,i)=>pic.img?{...pic,back:{i,r:boxes[i]}}:fresh(i)));
+a.splice(0,a.length,...photos.map((pic,i)=>pic.img?{...pic,back:{i,r:boxes[i],layer:pic.layer||i}}:{...fresh(i),layer:pic.layer}));
 layout[p]=structuredClone(boxes)
 }else{
-photos.forEach((pic,i)=>{if(!pic.img)return;let back={i,r:boxes[i]},k=a.findIndex((v,idx)=>idx>0&&!v.img);
-if(k<0){extra();k=a.length-1}a[k]={...pic,back}})
+photos.forEach((pic,i)=>{if(!pic.img)return;let back={i,r:boxes[i],layer:pic.layer||i},k=a.findIndex((v,idx)=>idx>0&&!v.img);
+if(k<0){extra();k=a.length-1}a[k]={...pic,back,layer:a[k].layer}})
 }
 dates[p][0]=labelFor(first,0);dates[p].push(labelFor(n,1));
 for(let arr of [dates,pages,layout])arr.splice(at,1)
@@ -5298,7 +5346,7 @@ ctx.fillStyle='#fffaeacc';ctx.font='12px Georgia';ctx.textAlign='left';ctx.fillT
 if(i){ctx.save();ctx.translate(x+w/2,y+h/2);ctx.strokeStyle='#fff9eeab';ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(-11,-9,22,18,2);ctx.moveTo(-11,6);ctx.lineTo(-3,-2);ctx.lineTo(2,3);ctx.lineTo(5,0);ctx.lineTo(11,6);ctx.stroke();ctx.beginPath();ctx.arc(4,-4,1.7,0,2*Math.PI);ctx.fill();ctx.restore()}
 }ctx.restore()}
 function paint(ctx,j,inset=0){
-layout[j].forEach((r,i)=>box(ctx,r,pages[j][i],i,j));
+for(const i of [0,...layerOrder(pages[j])])box(ctx,layout[j][i],pages[j][i],i,j);
 lettering(ctx,dates[j],styles,inset)
 }
 function draw(){render(g,K);quality();refreshDirect()}
@@ -5329,13 +5377,13 @@ for(let [id,key] of [['zoom','z'],['light','l']])$('#'+id).oninput=e=>{pages[p][
 const pick=$('#pick'),openPics=multi=>{if(busy)return;pick.multiple=multi;pick.value='';pick.click()};
 $('#add').onclick=()=>openPics(false);$('#multi').onclick=()=>openPics(true);
 $('#reset').onclick=()=>{remember();Object.assign(pages[p][s],fresh(s));go(p,s)};
-$('#removePic').onclick=()=>{clearHistory();pages[p][s]=fresh(s);go(p,s)};
+$('#removePic').onclick=()=>{clearHistory();pages[p][s]={...fresh(s),layer:pages[p][s].layer};go(p,s)};
 async function decode(src){let im=new Image;im.src=src;await im.decode();return im}
 pick.onchange=async()=>{
 if(busy||p<0)return;lock(true);clearHistory();if(pick.multiple){let need=pick.files.length-pages[p].filter(a=>!a.img).length;while(need-->0)extra()}
 let j=p,ids=pick.multiple?pages[j].map((a,k)=>a.img?-1:k).filter(k=>k>=0):[s],files=[...pick.files],done=0;busy=true;
 try{for(let file of files.slice(0,ids.length)){let i=ids[done],url=URL.createObjectURL(file),im;try{im=await decode(url)}finally{URL.revokeObjectURL(url)}
-let src=await new Promise((resolve,reject)=>{let r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});pages[j][i]={...fresh(i),src,img:im,back:pages[j][i].back};done++;go(j,i)}
+let src=await new Promise((resolve,reject)=>{let r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});pages[j][i]={...fresh(i),src,img:im,back:pages[j][i].back,layer:pages[j][i].layer};done++;go(j,i)}
 $('#msg').textContent='已添加 '+done+' 张'+(files.length>done?'，多出的照片未放入。':'')
 }catch{$('#msg').textContent='有图片无法读取，请转换成 JPG 再试。'}finally{busy=false;lock(false);if(done===1&&!pick.multiple)selectDirect(s,s?'frame':'image')}};
 function point(e){let b=c.getBoundingClientRect();return [(e.clientX-b.left)*444/b.width,(e.clientY-b.top)*592/b.height]}
@@ -5367,6 +5415,7 @@ function syncControl(id,value,out,suffix=''){
  let v=Math.round(value);$('#'+id).value=v;$('#'+out).textContent=v+suffix
 }
 function clearDirect(){
+ hideLayers();
  editMode='';fromButtons=false;pointers.clear();drag=null;lastTap=null;moving=false;
  $('#directEdit').hidden=$('#outline').hidden=true;$('#stage').classList.remove('editing');$('#distort').open=false;
  c.style.cursor='grab'
@@ -5379,7 +5428,7 @@ function refreshDirect(){
  $('#directEdit').hidden=outline.hidden=false;$('#stage').classList.add('editing');
  Object.assign(outline.style,{left:x*100/444+'%',top:y*100/592+'%',width:w*100/444+'%',height:h*100/592+'%',transform:'rotate('+angle+'deg)'});
  outline.classList.toggle('inside',!boxMode);outline.classList.toggle('smallX',w*c.clientWidth/444<54);outline.classList.toggle('smallY',h*c.clientWidth/444<54);
- $('#target').textContent=s?'图 '+s:'背景';$('#shapeTools').hidden=!boxMode;$('#pictureTools').hidden=boxMode;
+ $('#target').textContent=s?'图 '+s:'背景';$('#shapeTools').hidden=layerOpen||!boxMode;$('#pictureTools').hidden=layerOpen||boxMode;
  $('#quickAdd').textContent=a.img?'换图':'加图';
  $('#frameMode').disabled=!s;$('#photoMode').disabled=!a.img;
  $('#ratios button').disabled=!a.img;
@@ -5403,7 +5452,7 @@ function selectDirect(k,mode='frame',follow=false){
  labelMode=moving=false;sample='';$('#notice').textContent='';
  [...$('#slots').children].forEach((b,i)=>b.classList.toggle('on',i===k));
  [...$('#perPhoto').children].forEach((b,i)=>b.classList.toggle('on',i+1===k));
- $('#zoom').value=a.z;$('#light').value=a.l;panel();refreshDirect();quality();if(follow)scrollCanvas()
+ $('#zoom').value=a.z;$('#light').value=a.l;panel();showStack();refreshDirect();quality();if(follow)scrollCanvas()
 }
 function finishDirect(){
  clearDirect();if(p>=0){go(p,0);$('#notice').textContent=''}
@@ -5411,8 +5460,8 @@ function finishDirect(){
 $('#doneEdit').onclick=finishDirect;
 $('#stepBack').onclick=()=>undoEdit();
 $('#quickAdd').onclick=()=>openPics(false);
-$('#frameMode').onclick=()=>selectDirect(s,'frame');
-$('#photoMode').onclick=()=>selectDirect(s,'image');
+$('#frameMode').onclick=()=>{layerOpen=false;selectDirect(s,'frame',fromButtons)};
+$('#photoMode').onclick=()=>{layerOpen=false;selectDirect(s,'image',fromButtons)};
 $('#normalPic').onclick=()=>{remember();Object.assign(pages[p][s],{x:0,y:0,z:100,ax:100,ay:100});draw()};
 $('#insideZoom').oninput=e=>{pages[p][s].z=+e.target.value;draw()};
 for(let [id,key] of [['innerW','ax'],['innerH','ay']])$('#'+id).oninput=e=>{pages[p][s][key]=+e.target.value;draw()};
@@ -5464,7 +5513,7 @@ c.onpointerdown=e=>{
  }
  if(labelMode){drag={date:dates[p][active],mode:labelMode,x,y};pointers.set(e.pointerId,[x,y]);c.setPointerCapture(e.pointerId);return}
  let grip=hitHandle(x,y,e.pointerType!=='mouse');
- let hit=grip||fromButtons&&s&&editMode&&contains(layout[p][s],x,y)?s:layout[p].findLastIndex(r=>contains(r,x,y));
+ let hit=grip||fromButtons&&s&&editMode&&contains(layout[p][s],x,y)?s:hitPhoto(p,x,y);
  if(editMode&&hit<=0&&s&&!grip){finishDirect();return}
  if(editMode==='image'&&s===0&&hit===0&&!pages[p][0].img){finishDirect();return}
  if(hit<0)return;
@@ -5511,8 +5560,8 @@ function finishPointer(e,cancel=false){
  if(!pointers.has(e.pointerId))return;
  if(drawing){cancelAnimationFrame(drawing);drawing=0;draw()}
  let op=drag;pointers.delete(e.pointerId);
- if(op?.pinch){pointers.clear();drag=null;return}
- drag=null;if(!op||op.date||cancel||op.changed||op.grip||p<0)return;
+ if(op?.pinch){pointers.clear();drag=null;if(layerOpen)showStack();return}
+ drag=null;if(op?.changed&&layerOpen)showStack();if(!op||op.date||cancel||op.changed||op.grip||p<0)return;
  let now=performance.now(),again=lastTap?.k===s&&now-lastTap.time<330&&Math.hypot(op.x-lastTap.x,op.y-lastTap.y)<26;
  lastTap={time:now,k:s,x:op.x,y:op.y};
  if(!pages[p][s].img&&(!s||op.same||op.onPlus)){lastTap=null;if(!s){clearDirect();refreshDirect()}openPics(false)}
@@ -5590,16 +5639,16 @@ if(phone&&w<=4320)showSaved(file,name);else download(file,name);$('#msg').textCo
 finally{busy=false;exporting=false;out.width=out.height=1;$('#cancel').hidden=$('#meter').hidden=true;lock(false)}
 };
 
-$('#draft').onclick=()=>{if(busy)return;try{let root=document.documentElement.cloneNode(true);root.querySelector('#data').textContent='null';root.querySelector('#ready').removeAttribute('src');root.querySelector('#result').removeAttribute('open');root.querySelector('#picker').removeAttribute('open');root.querySelector('#fontgrid').replaceChildren();root.querySelector('#arrangements').replaceChildren();root.querySelector('#outline').replaceChildren();root.querySelector('#outline').hidden=true;root.querySelector('#directEdit').hidden=true;root.querySelector('#stage').classList.remove('editing');root.querySelector('#shareinfo').textContent='';root.querySelector('#notice').textContent='';root.querySelector('#data').textContent=JSON.stringify({pages,layout,dates,styles,title:$('#caption').value},(k,v)=>k==='img'?undefined:v).replaceAll('<','\\u003c');download(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html;charset=utf-8'}),'memento-draft.html')}catch{$('#msg').textContent='副本过大，保存失败。请先导出已完成的拼图。'}};
+$('#draft').onclick=()=>{if(busy)return;try{let root=document.documentElement.cloneNode(true);root.querySelector('#data').textContent='null';root.querySelector('#ready').removeAttribute('src');root.querySelector('#result').removeAttribute('open');root.querySelector('#picker').removeAttribute('open');root.querySelector('#fontgrid').replaceChildren();root.querySelector('#arrangements').replaceChildren();root.querySelector('#stackList').replaceChildren();root.querySelector('#stackTray').hidden=true;root.querySelector('#stackMsg').textContent='';root.querySelector('#outline').replaceChildren();root.querySelector('#outline').hidden=true;root.querySelector('#directEdit').hidden=true;root.querySelector('#stage').classList.remove('editing');root.querySelector('#shareinfo').textContent='';root.querySelector('#notice').textContent='';root.querySelector('#data').textContent=JSON.stringify({pages,layout,dates,styles,title:$('#caption').value},(k,v)=>k==='img'?undefined:v).replaceAll('<','\\u003c');download(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html;charset=utf-8'}),'memento-draft.html')}catch{$('#msg').textContent='副本过大，保存失败。请先导出已完成的拼图。'}};
 
 function extra(){
 let n=pages[p].length, w=Math.max(72,Math.round(360/Math.sqrt(n+1))),h=Math.round(w*.82);
-layout[p].push([Math.round((444-w)*((n*.618)%1)),Math.round((592-h)*((n*.37)%1)),w,h]);pages[p].push(fresh(n))
+layout[p].push([Math.round((444-w)*((n*.618)%1)),Math.round((592-h)*((n*.37)%1)),w,h]);pages[p].push(fresh(n));compactLayers(pages[p])
 }
 const current=()=>styles[dates[p][active][0]];
 function panel(){monthControls();tiltControl();
 $('#amount').textContent='背景 + '+(pages[p].length-1)+' 张';
-$('#minus').disabled=!s;$('#tools').hidden=!s;$('#tools').style.display=s?'flex':'none';$('#sizeRow').style.display=s?'grid':'none';$('#size').value=layout[p][s][2];$('#adjust').disabled=!pages[p][s].img;
+$('#minus').disabled=!s;$('#openLayers').disabled=pages[p].length<2;$('#tools').hidden=!s;$('#tools').style.display=s?'flex':'none';$('#sizeRow').style.display=s?'grid':'none';$('#size').value=layout[p][s][2];$('#adjust').disabled=!pages[p][s].img;
 buttons($('#which'),dates[p].map(d=>d[0]+' 月字体与颜色'),active,k=>{active=k;sample='';labelMode=false;panel();draw()});
 for(let k of ['fn','ft','cn','ct'])$('#'+k).value=current()[k];refreshFaces()
 }
@@ -5611,10 +5660,142 @@ for(let k of ['n','t'])$('#p'+k).onclick=()=>{sample=sample==='c'+k?'':'c'+k;$('
 $('#normal').onclick=()=>{keepText();Object.assign(current(),defaults());panel();draw()};
 $('#all').onclick=()=>{keepText();if(confirm('将当前月份的两套字体和颜色应用到全部月份？')){for(let st of styles)Object.assign(st,current());for(let a of pages)memories.delete(a);enableHistory();draw()}};
 $('#plus').onclick=()=>{remember();moving=false;extra();go(p,pages[p].length-1);selectDirect(s,'frame',true)};
-$('#minus').onclick=()=>{if(!s||pages[p][s].img&&!confirm('删除这个图位和里面的照片？'))return;remember();for(let a of [pages[p],layout[p]])a.splice(s,1);moving=false;go(p,Math.max(0,s-1))};
+$('#minus').onclick=()=>{if(!s||pages[p][s].img&&!confirm('删除这个图位和里面的照片？'))return;remember();for(let a of [pages[p],layout[p]])a.splice(s,1);compactLayers(pages[p]);moving=false;go(p,Math.max(0,s-1))};
 $('#move').onclick=()=>selectDirect(s,'frame',true);
 $('#adjust').onclick=()=>selectDirect(s,'image',true);
-$('#topPic').onclick=()=>{if(!s)return;remember();for(let a of [pages[p],layout[p]])a.push(a.splice(s,1)[0]);go(p,pages[p].length-1);selectDirect(s,'frame',true)};
+// Slot numbers remain stable. Only the paint order and hit testing use depth.
+function layerOrder(ar){
+ const order=Array.from({length:ar.length-1},(_,i)=>i+1);
+ return order.sort((i,j)=>(ar[i].layer||i)-(ar[j].layer||j)||i-j)
+}
+function setLayerOrder(ar,order){
+ const reset=order.every((id,k)=>id===k+1);
+ order.forEach((slot,rank)=>{if(reset)delete ar[slot].layer;else ar[slot].layer=rank+1})
+}
+function compactLayers(ar){setLayerOrder(ar,layerOrder(ar))}
+function hitPhoto(j,x,y){
+ let ids=layerOrder(pages[j]);
+ for(let k=ids.length-1;k>=0;k--){let i=ids[k];if(contains(layout[j][i],x,y))return i}
+ return contains(layout[j][0],x,y)?0:-1
+}
+let layerOpen=false,layerDrag=null,layerBlockUntil=0;
+const stackList=$('#stackList');
+function hideLayers(){
+ layerOpen=false;layerDrag=null;stackList.replaceChildren();
+ $('#directEdit').classList.remove('layerOpen');$('#stackTray').hidden=$('#stackTools').hidden=true;
+ $('#stackToggle').setAttribute('aria-expanded','false');$('#stackMsg').textContent=''
+}
+function layerLabel(id,order){
+ let pos=order.indexOf(id)+1;
+ return '图 '+id+' · '+(pos===order.length?'最上层':pos===1?'最下层':'从上数第 '+(order.length-pos+1)+' 层')
+}
+function paintThumb(cv,id){
+ let a=pages[p][id],r=layout[p][id],ctx=cv.getContext('2d');
+ if(a.img){
+ let w=r[2],h=r[3],scale=Math.max(cv.width/w,cv.height/h);
+ ctx.setTransform(scale,0,0,scale,(cv.width-w*scale)/2,(cv.height-h*scale)/2);
+ box(ctx,[0,0,w,h],{...a},id,p)
+ }else{
+ let f=ctx.createLinearGradient(0,0,120,90);
+ f.addColorStop(0,['#e0ba92','#c88670','#95b7ac','#cfaa84','#ba9ca4','#9baabe'][(id-1)%6]);
+ f.addColorStop(1,['#836649','#884732','#405b4e','#8a5f40','#784b57','#536370'][(id-1)%6]);
+ ctx.fillStyle=f;ctx.fillRect(0,0,120,90);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='36px Arial';ctx.fillText('+',60,57)
+ }
+}
+function showStack(){
+ let available=s>0&&p>=0&&!!editMode;
+ $('#stackTools').hidden=!available;
+ if(!available){hideLayers();return}
+ let order=layerOrder(pages[p]),ix=order.indexOf(s);
+ $('#topPic').disabled=$('#raisePic').disabled=ix===order.length-1;
+ $('#bottomPic').disabled=$('#lowerPic').disabled=ix===0;
+ $('#resetStack').disabled=order.every((id,k)=>id===k+1);
+ $('#stackToggle').setAttribute('aria-expanded',String(layerOpen));
+ $('#directEdit').classList.toggle('layerOpen',layerOpen);
+ $('#stackTray').hidden=!layerOpen;$('#stackMsg').textContent='';
+ if(!layerOpen)return;
+ $('#layerLine').textContent=layerLabel(s,order);
+ let front=order.reverse();stackList.style.gridTemplateColumns='repeat('+Math.min(6,Math.max(4,front.length))+',minmax(0,1fr))';
+ stackList.replaceChildren();
+ front.forEach((id,k)=>{
+ let b=document.createElement('button'),cv=document.createElement('canvas'),txt=document.createElement('span');
+ cv.width=120;cv.height=90;cv.setAttribute('aria-hidden','true');b.dataset.slot=id;b.type='button';
+ b.setAttribute('aria-pressed',String(id===s));b.setAttribute('aria-label','图 '+id+'，从上数第 '+(k+1)+' 层'+(pages[p][id].img?'':'，空图框'));
+ txt.textContent='图 '+id;paintThumb(cv,id);b.append(cv,txt);stackList.append(b)
+ })
+}
+function setStackOpen(on){
+ layerOpen=!!on&&s>0;showStack();refreshDirect()
+}
+function focusLayer(id){
+ if(id<1||id>=pages[p].length)return;
+ lastTap=null;selectDirect(id,'frame',true)
+}
+function commitStack(next,id=s){
+ if(p<0||!id||busy)return;
+ const ar=pages[p],prev=layerOrder(ar);
+ if(prev.length!==next.length||next.every((i,k)=>i===prev[k]))return;
+ remember('layer');setLayerOrder(ar,next);unmark();
+ if(id!==s)focusLayer(id);
+ fromButtons=true;lastTap=null;showStack();draw();
+ if(!layerOpen)$('#stackMsg').textContent=layerLabel(s,next);
+}
+function moveLayer(how){
+ if(!s||p<0||busy)return;
+ let order=layerOrder(pages[p]),i=order.indexOf(s);
+ if(i<0)return;
+ let dest={top:order.length-1,up:i+1,down:i-1,bottom:0}[how];
+ if(dest<0||dest>=order.length||dest===i)return;
+ order.splice(i,1);order.splice(dest,0,s);commitStack(order)
+}
+for(let b of document.querySelectorAll('[data-stack]'))b.onclick=()=>moveLayer(b.dataset.stack);
+$('#stackToggle').onclick=()=>setStackOpen(!layerOpen);
+$('#openLayers').onclick=()=>{
+ if(p<0||pages[p].length<2)return;
+ let k=s||layerOrder(pages[p]).at(-1);focusLayer(k);setStackOpen(true);scrollCanvas()
+};
+$('#resetStack').onclick=()=>commitStack(pages[p].slice(1).map((_,i)=>i+1));
+stackList.onclick=e=>{
+ let b=e.target.closest('button[data-slot]');if(!b||e.detail&&performance.now()<layerBlockUntil)return;
+ let id=+b.dataset.slot;focusLayer(id);
+ if(!e.detail)stackList.querySelector('[data-slot="'+id+'"]')?.focus({preventScroll:true})
+};
+stackList.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+stackList.onpointerdown=e=>{
+ let b=e.target.closest('button[data-slot]');if(!b||layerDrag||e.button!==0||busy)return;
+ layerBlockUntil=0;layerDrag={x:e.clientX,y:e.clientY,button:b,pointer:e.pointerId,id:+b.dataset.slot,items:[...stackList.children].map(el=>({el,rect:el.getBoundingClientRect()}))};
+ b.setPointerCapture(e.pointerId)
+};
+stackList.onpointermove=e=>{
+ let d=layerDrag;if(!d||d.pointer!==e.pointerId)return;
+ let dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(dx,dy)<5)return;
+ d.moved=true;d.button.classList.add('stackDrag');
+ d.button.style.transform='translate('+dx+'px,'+dy+'px) scale(1.03)';
+ let best=Infinity;d.over=null;
+ for(let {el,rect:r} of d.items){
+ el.classList.remove('stackDrop');
+ if(e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-12||e.clientY>r.bottom+12)continue;
+ let dist=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+ if(dist<best){best=dist;d.over=el}
+ }
+ if(d.over&&d.over!==d.button)d.over.classList.add('stackDrop')
+};
+function finishStackDrag(e,cancel=false){
+ let d=layerDrag;if(!d||d.pointer!==e.pointerId)return;
+ layerDrag=null;
+ if(!d.moved){if(!cancel&&e.pointerType==='touch'){layerBlockUntil=performance.now()+400;focusLayer(d.id)}return}
+ layerBlockUntil=performance.now()+400;
+ d.button.style.transform='';d.button.classList.remove('stackDrag');d.over?.classList.remove('stackDrop');
+ if(cancel||!d.over||d.over===d.button)return;
+ let front=layerOrder(pages[p]).reverse(),index=front.indexOf(+d.over.dataset.slot);
+ front.splice(front.indexOf(d.id),1);front.splice(index,0,d.id);
+ commitStack(front.reverse(),d.id)
+}
+stackList.onpointerup=e=>finishStackDrag(e);
+stackList.onpointercancel=stackList.onlostpointercapture=e=>finishStackDrag(e,true);
+
+
 function frameBase(r){return r[5]||r[2]}
 function frameLimit(r){return Math.min(444,592*r[2]/r[3])}
 function resizeOne(i,width){
@@ -5656,7 +5837,7 @@ for(let j=0;j<len;j++){
 let a=d.pages[j],l=d.layout[j];if(!Array.isArray(a)||!a.length||l.length!==a.length||l.some(r=>!Array.isArray(r)||![4,5,6,7].includes(r.length)||(r.length>=6&&r[5]<=0)||(r.length===7&&r[6]<=0)||r.some(v=>!Number.isFinite(v))||r[2]<=0||r[3]<=0))throw Error();
 for(let pic of a){
 if(pic.src&&!/^data:image\/(jpeg|jpg|png|webp|gif|bmp|avif|heic|heif);base64,/i.test(pic.src))throw Error();
-if(![pic.z,pic.l,pic.x,pic.y].every(Number.isFinite))throw Error();for(const field of ['ax','ay'])if(pic[field]!=null&&(!Number.isFinite(pic[field])||pic[field]<50||pic[field]>250))throw Error();delete pic.img;
+if(pic.layer!=null&&(!Number.isInteger(pic.layer)||pic.layer<1||pic.layer>=a.length))throw Error();if(![pic.z,pic.l,pic.x,pic.y].every(Number.isFinite))throw Error();for(const field of ['ax','ay'])if(pic[field]!=null&&(!Number.isFinite(pic[field])||pic[field]<50||pic[field]>250))throw Error();delete pic.img;
 }
 }
 }
@@ -5851,10 +6032,10 @@ function joinChange(want){
 }
 $('#join').onchange=e=>{keepText();joinChange(e.target.checked)};
 function keepText(){if($('#withType').checked){$('#withType').checked=false;$('#layoutNote').textContent='已保留手动调整的文字。需要模板的字色与位置时，可重新勾选。'}}
-function remember(){
+function remember(kind="edit"){
  if(p<0)return;
  const a=pages[p],hist=memories.get(a)||[];
- hist.push({frames:structuredClone(layout[p]),photos:a.map(pic=>({...pic})),index:s,ds:structuredClone(dates[p]),looks:dates[p].map(d=>({...styles[d[0]]}))});
+ hist.push({kind,tray:layerOpen,mode:editMode,frames:structuredClone(layout[p]),photos:a.map(pic=>({...pic})),index:s,ds:structuredClone(dates[p]),looks:dates[p].map(d=>({...styles[d[0]]}))});
  if(hist.length>24)hist.shift();memories.set(a,hist);enableHistory()
 }
 function enableHistory(){for(let id of ['#undo','#stepBack'])$(id).disabled=p<0||!(memories.get(pages[p])||[]).length}
@@ -5863,7 +6044,7 @@ function undoEdit(){
  let last=memories.get(pages[p])?.pop();if(!last)return;
  pages[p].splice(0,Infinity,...last.photos);layout[p]=last.frames;dates[p]=last.ds;
  last.ds.forEach((d,i)=>styles[d[0]]=last.looks[i]);
- labelMode=false;go(p,last.index);$('#layoutNote').textContent='已撤销上一步。'
+ labelMode=false;go(p,last.index);if(last.kind==='layer'&&last.index){layerOpen=last.tray;selectDirect(last.index,last.mode||'frame',true);if(!layerOpen)$('#stackMsg').textContent='已撤销图层调整'}$('#layoutNote').textContent='已撤销上一步。'
 }
 function mirrorFrame([x,y,w,h,angle=0]){return [444-x-w,y,w,h,-angle]}
 function photoList(n){
@@ -5875,7 +6056,7 @@ function applyLayout(frames,name,item){
  const arr=photoList(frames.length);
  if(arr.length>frames.length){$('#layoutNote').textContent='照片多于图位，请先选更多图位或手动移除照片。';return}
  remember();
- pages[p].splice(1,Infinity,...arr);layout[p].splice(1,Infinity,...structuredClone(frames));
+ for(const a of arr)delete a.layer;pages[p].splice(1,Infinity,...arr);layout[p].splice(1,Infinity,...structuredClone(frames));
  if(item&&item.dock&&$('#withType').checked)useTypography(item,reflected);
  moving=labelMode=false;go(p,0);
  scrollCanvas();$('#layoutNote').textContent='已套用「'+name+'」。点图即可拖动，点背景收起。'
@@ -5898,7 +6079,7 @@ function showLayouts(){
  let b=document.createElement('button'),cv=document.createElement('canvas'),txt=document.createElement('span');
  cv.width=168;cv.height=224;cv.setAttribute('aria-hidden','true');
  b.disabled=used>n;txt.textContent=name;b.append(cv,txt);
- let selected=rect.length===layout[p].length-1&&rect.every((r,i)=>r.every((v,k)=>Math.abs(v-(layout[p][i+1][k]||0))<.01)&&(r[4]||0)===(layout[p][i+1][4]||0));
+ let selected=!ar.some(a=>a.layer)&&rect.length===layout[p].length-1&&rect.every((r,i)=>r.every((v,k)=>Math.abs(v-(layout[p][i+1][k]||0))<.01)&&(r[4]||0)===(layout[p][i+1][4]||0));
  b.setAttribute('aria-pressed',String(selected));b.onclick=()=>applyLayout(rect,name,item);
  let ctx=cv.getContext('2d');ctx.scale(cv.width/444,cv.height/592);
  if(ar[0].img)box(ctx,[0,0,444,592],{...ar[0]},0,p);
